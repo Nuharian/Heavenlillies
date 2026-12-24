@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"
+     role="img" aria-label="Heavenlillies">
+  <defs>
+    <radialGradient id="h" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="55%"  stop-color="#9ad7ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#9ad7ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="p" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#ffffff"/>
+      <stop offset="70%"  stop-color="#f9d9e2"/>
+      <stop offset="100%" stop-color="#efa9bd"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#eaf4fb"/>
+      <stop offset="100%" stop-color="#a9cde8"/>
+    </linearGradient>
+    <path id="t" d="M0 0 C 5.2 -8 6.1 -21 0 -33 C -6.1 -21 -5.2 -8 0 0 Z"/>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="#cfe9f5"/>
+  <g transform="translate(32 41)">
+    <circle r="27" fill="url(#h)"/>
+    <g fill="url(#b)" stroke="#8fb6d2" stroke-width="0.7">
+      <use href="#t" transform="rotate(60) scale(0.9)"/>
+      <use href="#t" transform="rotate(180) scale(0.9)"/>
+      <use href="#t" transform="rotate(-60) scale(0.9)"/>
+    </g>
+    <g fill="url(#p)" stroke="#dba3b6" stroke-width="0.8">
+      <use href="#t"/>
+      <use href="#t" transform="rotate(120)"/>
+      <use href="#t" transform="rotate(-120)"/>
+    </g>
+    <g stroke="#c9a46a" stroke-width="1" stroke-linecap="round" fill="none">
+      <path d="M0 -1 C 3 -8 7 -12 11 -15"/>
+      <path d="M0 -1 C -3 -8 -7 -12 -11 -15"/>
+      <path d="M0 -1 C 1 -10 2 -15 3 -19"/>
+    </g>
+    <circle r="2.8" fill="#fff6cd"/>
+  </g>
+  <path d="M48 12 l1.6 5.4 5.4 1.6 -5.4 1.6 -1.6 5.4 -1.6 -5.4 -5.4 -1.6 5.4 -1.6 Z" fill="#ffffff"/>
+</svg>
