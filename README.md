@@ -120,7 +120,7 @@ compete with the graphics on a laptop with integrated graphics.
 npm install
 python serve.py --setup   # fetch the libraries into vendor/
 npm start                 # run it in a window
-npm run dist              # build dist/Heavenlillies-1.0.0-windows.exe
+npm run dist              # build dist/Heavenlillies-1.1.0-windows.exe
 ```
 
 Or push a tag — `git tag v1.0.1 && git push --tags` — and the workflow builds it
