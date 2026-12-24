@@ -4,8 +4,9 @@
  * The camera is third person, so the mouse is a camera gesture: drag to swing
  * the view around her shoulder, wheel to pull in or back off. Every spell also
  * has a key, which makes the game playable while the camera is busy and makes
- * it easy to check a flower without holding a pose. T walks the clock round:
- * dawn, noon, dusk, moonlight.
+ * it easy to check a flower without holding a pose. T walks the clock round
+ * (dawn, noon, dusk, moonlight) and Y walks the year round (spring, summer,
+ * autumn, winter).
  */
 
 const MOVE_KEYS = {
@@ -109,6 +110,7 @@ export class Input {
         this._fire('chargeStart');
       }
       if (e.code === 'KeyT') this._fire('cycleDay');
+      if (e.code === 'KeyY') this._fire('cycleSeason');
       if (e.code === 'KeyH') this._fire('toggleHud');
       if (e.code === 'KeyP') this._fire('togglePause');
       if (e.code === 'KeyX') this._fire('clearField');

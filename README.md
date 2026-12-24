@@ -37,7 +37,7 @@ server only ever sends files.
 | 🤘 index + little finger | **Rosengarten** | a ring of roses that opens around the mark like a wick catching |
 | 3️⃣ three fingers | **Lavendelmeer** | a band of lavender sweeping away from her |
 | 👍 thumbs up | **Sonnenblume** | tall sunflowers, one group after another while you hold |
-| 🤏 pinch | **Sternenglocke** | starbells, which keep a little light of their own |
+| 🤙 little finger | **Sternenglocke** | starbells, which keep a little light of their own |
 | ✋ open palm, then let go | **Himmelslilie** | hold to charge, release and the whole field blooms in rings. **Both palms open charges twice as fast** |
 | 👎 thumbs down | **Verwelken** | lets a patch wither and scatter |
 | ✊ fist, held a second | — | stops and starts the magic, so you can move without casting |
@@ -55,6 +55,7 @@ a patch of roses comes up crimson, blush, cream and yellow together.
 | **wheel** | pull the camera in or back |
 | **1 – 8** | cast the spells in the order the book lists them |
 | **T** | dawn → noon → dusk → moonlight |
+| **Y** | spring → summer → autumn → winter |
 | **Space** (hold) | charge Himmelslilie, as an open palm does |
 | **H** | hide the interface for a clean view |
 | **P** | pause hand control |
@@ -75,6 +76,23 @@ their own emissive glow — are the only thing that really reads at night.
 
 Start on a particular hour with `?hour=dusk` (`dawn`, `noon`, `dusk`,
 `moonlight`).
+
+## The season
+
+**Y** walks the year round: **spring**, **summer**, **autumn**, **winter**.
+
+The grass and soil take a tint, the tree canopies turn (each keeping its own
+shade, so they don't all go the same orange), snow settles on whatever faces the
+sky and leaves the steep ground bare, and what drifts through the air changes —
+blossom, pollen, falling leaves, snow.
+
+The flowers are deliberately left out of it. Their colours are the point of the
+game, and a rose washed autumn-orange stops being a rose. They just bloom in
+whatever weather you put them in, which is why a field of lilies in deep snow is
+worth making.
+
+Season and hour are independent — try winter at moonlight. Start on one with
+`?season=winter`.
 
 ## If it runs slowly
 
@@ -120,8 +138,13 @@ A few notes on the choices:
   of thousand triangles with no animation data.
 - **The gesture engine is the reader's.** Same pose classifier, same "hold for
   three frames before it counts" debounce, same grace period for a dropped
-  frame — so a hand shape means the same thing in both programs. The one new
-  pose is 🤘.
+  frame — so a hand shape means the same thing in both programs. Two poses are
+  new: 🤘 and 🤙.
+- **No spell uses a pinch.** Every other pose is decided by counting which
+  fingers are straight, which is stable; a pinch is decided by how close two
+  fingertips are, which drops out as soon as your hand turns edge-on to the
+  camera. It is still classified — the reader needs it — but nothing is cast
+  from it.
 
 The character, the flowers, the spell names, the logo and the art are all
 original to this project.

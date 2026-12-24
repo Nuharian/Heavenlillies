@@ -9,7 +9,7 @@
 
 import * as THREE from 'three';
 import { mark, merge, place, rng, strip, tint } from './geom.js';
-import { plantMaterial, toonMaterial, RAMP_PLANT } from './toon.js';
+import { plantMaterial, seasonal, toonMaterial, RAMP_PLANT } from './toon.js';
 import { Daylight } from './daylight.js';
 
 export const MEADOW_RADIUS = 72;
@@ -243,7 +243,7 @@ function createGround(scene) {
 
   const ground = new THREE.Mesh(
     geometry,
-    new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: RAMP_PLANT }),
+    seasonal(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: RAMP_PLANT })),
   );
   ground.name = 'ground';
   ground.receiveShadow = true;
@@ -319,7 +319,11 @@ function createGrass(scene, GRASS_TUFTS) {
     return merge(parts);
   };
 
-  const mesh = new THREE.InstancedMesh(blade(), plantMaterial({ sway: 0.1, stiff: 1.15 }), GRASS_TUFTS);
+  const mesh = new THREE.InstancedMesh(
+    blade(),
+    seasonal(plantMaterial({ sway: 0.1, stiff: 1.15 })),
+    GRASS_TUFTS,
+  );
   mesh.name = 'grass';
   mesh.frustumCulled = false;
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(GRASS_TUFTS * 3).fill(1), 3);
@@ -358,7 +362,7 @@ function createGrass(scene, GRASS_TUFTS) {
 
 // --------------------------------------------------------------------- trees
 
-function buildTree({ height = 7, canopy = 3.2, seed = 1, trunkColor = 0x6b5140, leafColor = 0x4f8a4e } = {}) {
+function buildTree({ height = 7, canopy = 3.2, seed = 1, trunkColor = 0x6b5140, leafColor = 0x4f8a4e, collect = null } = {}) {
   const random = rng(seed);
   const group = new THREE.Group();
 
@@ -371,6 +375,7 @@ function buildTree({ height = 7, canopy = 3.2, seed = 1, trunkColor = 0x6b5140, 
   group.add(trunk);
 
   const leaves = toonMaterial(leafColor);
+  collect?.push(leaves);
   for (let i = 0; i < 5; i++) {
     const r = canopy * (0.55 + random() * 0.45);
     const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), leaves);
@@ -387,13 +392,13 @@ function buildTree({ height = 7, canopy = 3.2, seed = 1, trunkColor = 0x6b5140, 
   return group;
 }
 
-function createTrees(scene) {
+function createTrees(scene, collect) {
   const group = new THREE.Group();
   group.name = 'trees';
   const random = rng(88);
 
   // One landmark tree to orient by, off to the north-west.
-  const landmark = buildTree({ height: 11, canopy: 5.4, seed: 2, leafColor: 0x488048 });
+  const landmark = buildTree({ height: 11, canopy: 5.4, seed: 2, leafColor: 0x488048, collect });
   landmark.position.set(-28, groundHeight(-28, -22) - 0.2, -22);
   group.add(landmark);
 
@@ -407,6 +412,7 @@ function createTrees(scene) {
       canopy: 2.4 + random() * 1.8,
       seed: 10 + i,
       leafColor: [0x4f8a4e, 0x5e9a56, 0x43794a][(random() * 3) | 0],
+      collect,
     });
     tree.position.set(x, groundHeight(x, z) - 0.2, z);
     tree.rotation.y = random() * Math.PI;
@@ -429,7 +435,8 @@ export function createWorld(scene, { grass = 18000, shadows = true, renderer = n
   const ground = createGround(scene);
   createRidges(scene);
   const grassMesh = createGrass(scene, grass);
-  const { landmark } = createTrees(scene);
+  const canopyMaterials = [];
+  const { landmark } = createTrees(scene, canopyMaterials);
 
   const sun = new THREE.DirectionalLight(0xfff4e0, 2.1);
   sun.position.copy(sunDir).multiplyScalar(40);
@@ -463,6 +470,7 @@ export function createWorld(scene, { grass = 18000, shadows = true, renderer = n
     hemi,
     ambient,
     landmark,
+    canopyMaterials,
     daylight,
     groundHeight,
     groundNormal,

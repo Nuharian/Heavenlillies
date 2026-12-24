@@ -1,7 +1,7 @@
 /**
- * Everything that glows: sparks, rune circles, shockwave rings, drifting
- * petals, and the stream of light that runs from the staff to the ground
- * before a flower appears.
+ * Everything that glows: sparks, rune circles, shockwave rings, whatever the
+ * season is drifting through the air, and the stream of light that runs from
+ * the staff to the ground before a flower appears.
  *
  * All of it is pooled. One Points object holds every spark in the game, and
  * the circles and rings are reused rather than allocated, so casting a spell
@@ -172,10 +172,12 @@ export class Effects {
     petalGeo.setAttribute('aSize', new THREE.BufferAttribute(petalSize, 1));
     petalGeo.setAttribute('aFade', new THREE.BufferAttribute(petalFade, 1));
 
+    this.petalTex = petalTexture();
+    this.flakeTex = softTexture();
     this.petalMesh = new THREE.Points(
       petalGeo,
       new THREE.ShaderMaterial({
-        uniforms: { uMap: { value: petalTexture() } },
+        uniforms: { uMap: { value: this.petalTex } },
         vertexShader: SPARK_VERTEX,
         fragmentShader: SPARK_FRAGMENT,
         transparent: true,
@@ -188,25 +190,53 @@ export class Effects {
     scene.add(this.petalMesh);
 
     this.petals = [];
-    const tint = new THREE.Color();
     for (let i = 0; i < PETALS; i++) {
-      const p = {
+      this.petals.push({
         x: (Math.random() - 0.5) * 60,
         y: Math.random() * 12,
         z: (Math.random() - 0.5) * 60,
         spin: Math.random() * Math.PI * 2,
         speed: 0.25 + Math.random() * 0.5,
-        size: 0.06 + Math.random() * 0.07,
-      };
-      this.petals.push(p);
-      tint.setHSL(0.93 + Math.random() * 0.1, 0.55, 0.86);
-      petalColor.set([tint.r, tint.g, tint.b], i * 3);
-      petalSize[i] = p.size;
-      petalFade[i] = 0.5 + Math.random() * 0.4;
+        size: 0.06,
+      });
     }
-    petalGeo.attributes.color.needsUpdate = true;
-    petalGeo.attributes.aSize.needsUpdate = true;
-    petalGeo.attributes.aFade.needsUpdate = true;
+    this.ambient = { swirl: 1.15, drift: 0.4 };
+    this.setAmbient({
+      color: 0xffd0e4, spread: 0.1, size: [0.055, 0.075],
+      fall: [0.2, 0.45], swirl: 1.15, drift: 0.4, petal: true,
+    });
+  }
+
+  /**
+   * What drifts through the air: blossom, pollen, leaves or snow.
+   * Called when the season changes — the particles themselves are reused.
+   */
+  setAmbient({ color, spread = 0.1, size = [0.05, 0.08], fall = [0.2, 0.5], swirl = 1, drift = 0.4, petal = true }) {
+    this.ambient = { swirl, drift };
+    const geo = this.petalMesh.geometry;
+    const tint = new THREE.Color(color);
+    const hsl = { h: 0, s: 0, l: 0 };
+    tint.getHSL(hsl);
+    const shade = new THREE.Color();
+
+    for (let i = 0; i < PETALS; i++) {
+      const p = this.petals[i];
+      p.size = size[0] + Math.random() * (size[1] - size[0]);
+      p.speed = fall[0] + Math.random() * (fall[1] - fall[0]);
+      // A spread of shades around the season's colour, so it is not flat.
+      shade.setHSL(
+        (hsl.h + (Math.random() - 0.5) * spread + 1) % 1,
+        Math.min(hsl.s * (0.75 + Math.random() * 0.5), 1),
+        Math.min(hsl.l * (0.85 + Math.random() * 0.3), 1),
+      );
+      geo.attributes.color.setXYZ(i, shade.r, shade.g, shade.b);
+      geo.attributes.aSize.setX(i, p.size);
+      geo.attributes.aFade.setX(i, 0.5 + Math.random() * 0.45);
+    }
+    geo.attributes.color.needsUpdate = true;
+    geo.attributes.aSize.needsUpdate = true;
+    geo.attributes.aFade.needsUpdate = true;
+    this.petalMesh.material.uniforms.uMap.value = petal ? this.petalTex : this.flakeTex;
   }
 
   // ----------------------------------------------------------------- sparks
@@ -464,10 +494,11 @@ export class Effects {
     const pp = pg.attributes.position;
     for (let i = 0; i < PETALS; i++) {
       const p = this.petals[i];
-      p.spin += dt * 1.6;
+      const { swirl, drift } = this.ambient;
+      p.spin += dt * 1.6 * swirl;
       p.y -= p.speed * dt;
-      p.x += Math.sin(p.spin) * dt * 0.5 + dt * 0.35;
-      p.z += Math.cos(p.spin * 0.7) * dt * 0.35;
+      p.x += Math.sin(p.spin) * dt * swirl * 0.5 + dt * drift;
+      p.z += Math.cos(p.spin * 0.7) * dt * swirl * 0.35;
 
       const dx = p.x - focus.x;
       const dz = p.z - focus.z;

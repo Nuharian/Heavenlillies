@@ -12,6 +12,47 @@ import * as THREE from 'three';
 /** Shared clock for every swaying thing, ticked once per frame in main.js. */
 export const wind = { value: 0 };
 
+/**
+ * Shared season. `tint` multiplies the ground and the grass — the flowers keep
+ * their own colours — and `snow` lays white over whatever faces the sky.
+ * seasons.js moves these; everything that is seasonal reads the same two.
+ */
+export const season = {
+  tint: { value: new THREE.Color(0xffffff) },
+  snow: { value: 0 },
+};
+
+const SEASON_HEAD = /* glsl */ `
+  uniform vec3 uTint;
+  uniform float uSnow;
+`;
+
+// Snow settles on what faces upward and leaves the steep faces bare.
+const SEASON_BODY = /* glsl */ `
+  diffuseColor.rgb *= uTint;
+  float facing = smoothstep( 0.62, 0.97, normalize( vNormal ).y );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.95, 0.97, 1.0 ), uSnow * facing );
+`;
+
+/** Make any toon material follow the season. */
+export function seasonal(material) {
+  const previous = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    previous?.(shader, renderer);
+    shader.uniforms.uTint = season.tint;
+    shader.uniforms.uSnow = season.snow;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', `${SEASON_HEAD}\nvoid main() {`)
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>\n${SEASON_BODY}`,
+      );
+  };
+  const key = material.customProgramCacheKey;
+  material.customProgramCacheKey = () => `seasonal-${key ? key() : material.type}`;
+  return material;
+}
+
 /** A hard-stepped light ramp. Few bands = painted, many = soft. */
 function ramp(stops) {
   const data = new Uint8Array(stops.length * 4);

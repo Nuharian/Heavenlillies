@@ -7,8 +7,8 @@
  * and metric "world" coordinates centred on the hand (used for *what shape* it
  * is, because they do not change with distance from the camera).
  *
- * One pose is new here: HORNS — index and little finger out, the other two
- * curled — which the reader has no use for but the game does.
+ * Two poses are new here: HORNS (index and little finger out) and PINKY (the
+ * little finger alone), which the reader has no use for but the game does.
  */
 
 export const WRIST = 0;
@@ -59,6 +59,7 @@ export const Pose = {
   THUMBS_UP: 'thumbs_up',
   THUMBS_DOWN: 'thumbs_down',
   HORNS: 'horns',
+  PINKY: 'pinky',
   OTHER: 'other',
 };
 
@@ -73,6 +74,7 @@ export const POSE_LABELS = {
   [Pose.THUMBS_UP]: '👍 Thumbs up',
   [Pose.THUMBS_DOWN]: '👎 Thumbs down',
   [Pose.HORNS]: '🤘 Horns',
+  [Pose.PINKY]: '🤙 Little finger',
   [Pose.OTHER]: '🖐 (unknown)',
 };
 
@@ -152,6 +154,10 @@ export function classify(m, cfg = defaultConfig, pinching = false) {
   }
   if (count === 4) return Pose.OPEN_PALM;
   if (index && count === 1) return Pose.POINT;
+  // Little finger alone — with or without the thumb out, so both the "pinky
+  // up" and the "call me" shape read the same. Counted, not measured, which is
+  // why it holds where a pinch does not.
+  if (pinky && count === 1) return Pose.PINKY;
   if (index && pinky && count === 2) return Pose.HORNS;
   if (index && middle && count === 2) return Pose.PEACE;
   if (index && middle && ring && !pinky) return Pose.THREE;

@@ -91,8 +91,8 @@ export const SPELLS = {
   },
   starbell: {
     key: 'starbell',
-    pose: 'pinch',
-    sigil: '🤏',
+    pose: 'pinky',
+    sigil: '🤙',
     name: 'Sternenglocke',
     gloss: 'bells that keep a little light',
     species: 'starbell',

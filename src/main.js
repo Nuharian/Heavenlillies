@@ -7,6 +7,8 @@
  *
  * This file is the wiring: renderer, third-person camera, the walk, where the
  * spell is aimed, and the loop that feeds camera frames to the gesture engine.
+ * The hour of the day lives in daylight.js and the season in seasons.js; both
+ * are stepped from the loop at the bottom.
  */
 
 import * as THREE from 'three';
@@ -20,6 +22,7 @@ import { createMage } from './mage.js';
 import { FlowerField } from './flowers.js';
 import { Effects } from './effects.js';
 import { SPELLS, SPELL_BY_POSE, SPELL_ORDER, Spellbook, spellbookEntries } from './spells.js';
+import { Seasons } from './seasons.js';
 import { GestureEngine } from './hand/gestures.js';
 import { HandTracker } from './hand/tracker.js';
 import { Pose } from './hand/hand.js';
@@ -69,6 +72,12 @@ const world = createWorld(scene, {
 const mage = createMage(scene);
 const field = new FlowerField(scene, { groundHeight, capacity: QUALITY.flowers });
 const effects = new Effects(scene, { groundHeight });
+// Seasons needs the tree canopies and whatever is drifting through the air,
+// so it is built once both of those exist.
+const seasons = new Seasons(
+  { canopyMaterials: world.canopyMaterials, effects },
+  { start: params.get('season') || 'summer' },
+);
 const spellbook = new Spellbook({ field, effects, groundHeight });
 
 mage.root.position.set(0, groundHeight(0, 0), 4);
@@ -278,6 +287,10 @@ input.on('cycleDay', () => {
   const preset = world.daylight.cycle();
   if (preset) ui.toast(preset.label, '#ffffff');
 });
+input.on('cycleSeason', () => {
+  const next = seasons.cycle();
+  if (next) ui.toast(next.label, '#ffffff');
+});
 input.on('toggleHud', () => ui.toggleHud());
 input.on('togglePause', () => {
   engine.paused = !engine.paused;
@@ -417,6 +430,7 @@ function frame() {
   field.update(time);
   effects.update(dt, mage.focusPoint(_focus));
   world.update(time, dt);
+  seasons.update(dt);
   // At night the magic is most of the light there is, so the bloom comes up.
   if (bloomPass) bloomPass.strength = world.daylight.bloom;
   if (QUALITY.shadows) world.focusShadow(mage.root.position);

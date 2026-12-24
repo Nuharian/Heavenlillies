@@ -10,11 +10,14 @@
  *   ✌️ V sign          lilies
  *   🤘 horns           roses
  *   3️⃣ three fingers   lavender
- *   🤏 pinch           starbells
+ *   🤙 little finger   starbells
  *   👍 thumbs up       sunflowers, repeating while you hold
  *   👎 thumbs down     lets a patch wither
  *   ✋ open palm       charges, and casts when you let go — both palms charge twice as fast
  *   ✊ fist (1s)       stops and starts the magic
+ *
+ * A pinch casts nothing. It is the one pose read from a distance rather than
+ * from which fingers are straight, and it let go too often to trust a spell to.
  */
 
 import { INDEX_TIP, MIDDLE_MCP, Pose, THUMB_TIP, WRIST, classify, defaultConfig, measure } from './hand.js';
@@ -47,7 +50,7 @@ const MODES = {
   [Pose.HORNS]: { kind: 'repeat', hold: 'castHoldS', repeat: 'castRepeatS', spell: 'horns' },
   [Pose.THUMBS_UP]: { kind: 'repeat', hold: 'castHoldS', repeat: 'thumbRepeatS', spell: 'thumbs_up' },
   [Pose.THUMBS_DOWN]: { kind: 'repeat', hold: 'witherHoldS', repeat: 'witherRepeatS', spell: 'thumbs_down' },
-  [Pose.PINCH]: { kind: 'repeat', hold: 'castHoldS', repeat: 'castRepeatS', spell: 'pinch' },
+  [Pose.PINKY]: { kind: 'repeat', hold: 'castHoldS', repeat: 'castRepeatS', spell: 'pinky' },
   [Pose.OPEN_PALM]: { kind: 'charge', spell: 'open_palm' },
   [Pose.FIST]: { kind: 'pause' },
 };
