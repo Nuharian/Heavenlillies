@@ -1,0 +1,32 @@
+{
+  "name": "heavenlillies",
+  "version": "1.0.0",
+  "description": "A quiet third-person game about growing flowers with hand gestures",
+  "main": "desktop/main.cjs",
+  "author": "Nuharian",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "setup": "python serve.py --setup",
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.nuharian.heavenlillies",
+    "productName": "Heavenlillies",
+    "directories": { "output": "dist" },
+    "files": [
+      "index.html",
+      "desktop/**/*",
+      "src/**/*",
+      "assets/**/*",
+      "vendor/**/*"
+    ],
+    "win": { "target": ["portable"] },
+    "portable": { "artifactName": "Heavenlillies-${version}-windows.exe" }
+  }
+}

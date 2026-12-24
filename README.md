@@ -15,9 +15,18 @@ graphics can be real 3D. The two share nothing at runtime — if Gesture Reader
 has already downloaded the hand model, setup reuses that copy, and otherwise it
 fetches its own.
 
-## Playing
+## Getting it
 
-Double-click **`run.bat`**. The first run downloads three.js, MediaPipe and the
+**To just play it:** download the `.exe` from the
+[latest release](https://github.com/Nuharian/Heavenlillies/releases/latest) and
+double-click it. Nothing to install, no Python, and it needs no network — the
+libraries and the hand model are packaged inside. Allow the camera when Windows
+asks.
+
+It is not code-signed, so Windows SmartScreen will warn the first time: *More
+info* → *Run anyway*. Signing it would mean buying a certificate.
+
+**To work on it:** double-click **`run.bat`**. The first run downloads three.js, MediaPipe and the
 hand model (about 10 MB, or less — it reuses the model Gesture Reader already
 downloaded); after that the game runs with the network unplugged. A browser
 opens on `http://localhost:8765`, and the page asks for the camera when you
@@ -105,11 +114,27 @@ either way with a URL flag:
 Hand tracking deliberately runs on the **CPU**, not the GPU, so it does not
 compete with the graphics on a laptop with integrated graphics.
 
+## Building the app yourself
+
+```
+npm install
+python serve.py --setup   # fetch the libraries into vendor/
+npm start                 # run it in a window
+npm run dist              # build dist/Heavenlillies-1.0.0-windows.exe
+```
+
+Or push a tag — `git tag v1.0.1 && git push --tags` — and the workflow builds it
+and makes the release. The window is an Electron shell that serves the game to
+itself on 127.0.0.1, because a page opened from `file://` can neither import ES
+modules nor reach a webcam.
+
 ## How it is put together
 
 | | |
 | --- | --- |
 | `serve.py` | fetches the libraries on first run, then serves the folder |
+| `desktop/main.cjs` | the Windows app: serves the game to itself, opens a window |
+| `.github/workflows/build.yml` | tag a version, and CI builds the downloadable .exe |
 | `src/main.js` | renderer, third-person camera, the walk, aiming, the loop |
 | `src/world.js` | sky shader, meadow, grass, ridges, trees, light |
 | `src/mage.js` | the character — built from primitives, animated procedurally |
