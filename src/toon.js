@@ -30,8 +30,12 @@ const SEASON_HEAD = /* glsl */ `
 // Snow settles on what faces upward and leaves the steep faces bare.
 const SEASON_BODY = /* glsl */ `
   diffuseColor.rgb *= uTint;
-  float facing = smoothstep( 0.62, 0.97, normalize( vNormal ).y );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.95, 0.97, 1.0 ), uSnow * facing );
+  // Snow piles up on what faces the sky and only dusts what stands upright, so
+  // the ground goes white while the grass keeps a little of its own colour.
+  // Snow is held well under white on purpose: at full albedo a noon sun plus
+  // the bloom pass turned the whole meadow into a flat white page.
+  float facing = smoothstep( 0.05, 0.8, normalize( vNormal ).y );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.74, 0.79, 0.88 ), uSnow * ( 0.32 + 0.62 * facing ) );
 `;
 
 /** Make any toon material follow the season. */

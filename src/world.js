@@ -12,7 +12,10 @@ import { mark, merge, place, rng, strip, tint } from './geom.js';
 import { plantMaterial, seasonal, toonMaterial, RAMP_PLANT } from './toon.js';
 import { Daylight } from './daylight.js';
 
-export const MEADOW_RADIUS = 72;
+// Tightened from 72: the grass budget is spread over this area, and at 72
+// it worked out under one tuft per square metre — scattered spikes, not a
+// field. The ridges and the haze carry the distance instead.
+export const MEADOW_RADIUS = 48;
 const FIELD = 230;
 
 const SKY_HORIZON = 0xd6ecf7;
@@ -307,11 +310,11 @@ function createGrass(scene, GRASS_TUFTS) {
     const parts = [];
     for (let i = 0; i < 3; i++) {
       const b = strip({
-        height: 0.34 + i * 0.07,
-        width: 0.05,
-        bend: 0.1 + i * 0.03,
+        height: 0.26 + i * 0.05,
+        width: 0.038,
+        bend: 0.09 + i * 0.03,
         segments: 2,
-        taper: 0.75,
+        taper: 0.8,
       });
       place(b, { rot: [0, i * 2.1, 0], pos: [(i - 1) * 0.025, 0, (i - 1) * 0.02] });
       parts.push(mark(tint(b, 0x4f8c46, { top: 0x9ccf6a }), 1));
@@ -339,13 +342,13 @@ function createGrass(scene, GRASS_TUFTS) {
   for (let i = 0; i < GRASS_TUFTS; i++) {
     // sqrt keeps the scatter even instead of bunching at the middle.
     const a = random() * Math.PI * 2;
-    const r = Math.sqrt(random()) * (MEADOW_RADIUS + 16);
+    const r = Math.sqrt(random()) * (MEADOW_RADIUS + 10);
     const x = Math.cos(a) * r;
     const z = Math.sin(a) * r;
     p.set(x, groundHeight(x, z) - 0.02, z);
     e.set((random() - 0.5) * 0.2, random() * Math.PI * 2, (random() - 0.5) * 0.2);
     q.setFromEuler(e);
-    const size = 0.75 + random() * 0.85;
+    const size = 0.7 + random() * 0.7;
     s.set(size, size * (0.8 + random() * 0.6), size);
     matrix.compose(p, q, s);
     mesh.setMatrixAt(i, matrix);

@@ -16,10 +16,12 @@ import { outlineAll, toonMaterial } from './toon.js';
 const SKIN = 0xf7ddc8;
 const HAIR = 0x1c1b26;
 const HAIR_SHEEN = 0x4a5a7a;
-const COAT = 0x2f4a63;
-const COAT_DARK = 0x24384c;
+// Lightened: the camera sits behind her, and a dark coat under black hair
+// turned the whole character into one silhouette.
+const COAT = 0x4c7099;
+const COAT_DARK = 0x3a5878;
 const TRIM = 0xf2e8d5;
-const SASH = 0x9c6a86;
+const SASH = 0xc07b96;
 const BOOT = 0x3b3140;
 const STAFF_WOOD = 0x8a6a4e;
 const CRYSTAL = 0xbfeaff;
@@ -159,7 +161,7 @@ export function createMage(scene) {
 
   // skirt of the coat, flaring out
   const skirt = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.3, 0.52, 14, 1, true),
+    new THREE.CylinderGeometry(0.16, 0.225, 0.32, 14, 1, true),
     coatMat,
   );
   skirt.material = new THREE.MeshToonMaterial({
@@ -167,12 +169,12 @@ export function createMage(scene) {
     gradientMap: coatMat.gradientMap,
     side: THREE.DoubleSide,
   });
-  skirt.position.y = -0.26;
+  skirt.position.y = -0.17;
   hips.add(skirt);
 
-  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.014, 6, 20), trimMat);
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.013, 6, 20), trimMat);
   hem.rotation.x = Math.PI / 2;
-  hem.position.y = -0.52;
+  hem.position.y = -0.33;
   hips.add(hem);
 
   // ------------------------------------------------------------- the head
@@ -239,9 +241,9 @@ export function createMage(scene) {
   });
   const fall = new THREE.Mesh(
     merge([
-      place(lock({ length: 1.02, width: 0.3, bend: 0.1, segments: 5 }), { pos: [0, 0, -0.01] }),
-      place(lock({ length: 0.86, width: 0.17, bend: 0.14, segments: 5 }), { pos: [-0.085, 0.01, 0.02], rot: [0, 0, 0.12] }),
-      place(lock({ length: 0.9, width: 0.17, bend: 0.13, segments: 5 }), { pos: [0.085, 0.01, 0.02], rot: [0, 0, -0.12] }),
+      place(lock({ length: 0.82, width: 0.22, bend: 0.1, segments: 5 }), { pos: [0, 0, -0.01] }),
+      place(lock({ length: 0.7, width: 0.125, bend: 0.14, segments: 5 }), { pos: [-0.075, 0.01, 0.02], rot: [0, 0, 0.14] }),
+      place(lock({ length: 0.74, width: 0.125, bend: 0.13, segments: 5 }), { pos: [0.075, 0.01, 0.02], rot: [0, 0, -0.14] }),
     ]),
     fallMat,
   );
@@ -261,17 +263,17 @@ export function createMage(scene) {
   cape.position.y = 0.42;
   hips.add(cape);
   const capeMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.235, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42),
+    new THREE.SphereGeometry(0.2, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.4),
     new THREE.MeshToonMaterial({ color: COAT_DARK, gradientMap: coatMat.gradientMap, side: THREE.DoubleSide }),
   );
-  capeMesh.scale.set(1, 1.5, 1.05);
+  capeMesh.scale.set(1, 1.12, 1.05);
   capeMesh.position.y = 0.02;
   cape.add(capeMesh);
 
   const arms = {};
   for (const side of [-1, 1]) {
     const shoulder = new THREE.Group();
-    shoulder.position.set(side * 0.145, 0.37, 0);
+    shoulder.position.set(side * 0.178, 0.36, 0);
     hips.add(shoulder);
 
     const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.17, 3, 8), coatDarkMat);
@@ -325,7 +327,7 @@ export function createMage(scene) {
 
   // --------------------------------------------------------------- staff
   const staff = new THREE.Group();
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 1.5, 7), toonMaterial(STAFF_WOOD));
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.026, 1.5, 7), toonMaterial(STAFF_WOOD));
   staff.add(shaft);
 
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 16), trimMat);
@@ -429,17 +431,17 @@ export function createMage(scene) {
     //     lifts it overhead to cast
     const cast = state.castBlend;
     arms.left.shoulder.rotation.x = swing2 * 0.7 - cast * 0.5;
-    arms.left.shoulder.rotation.z = 0.12 + cast * 0.5;
+    arms.left.shoulder.rotation.z = -0.06 + cast * 0.62;
     arms.left.elbow.rotation.x = -0.25 - Math.max(0, swing2) * 0.4 - cast * 0.7;
 
     arms.right.shoulder.rotation.x = THREE.MathUtils.lerp(swing * 0.5, -2.1, cast);
-    arms.right.shoulder.rotation.z = THREE.MathUtils.lerp(-0.14, -0.34, cast);
+    arms.right.shoulder.rotation.z = THREE.MathUtils.lerp(0.08, -0.34, cast);
     arms.right.elbow.rotation.x = THREE.MathUtils.lerp(-0.3, -0.35, cast);
 
     // --- the staff follows the hand, and rises with the cast
     arms.right.hand.getWorldPosition(_hand);
     root.worldToLocal(_hand);
-    _tip.copy(_hand).setY(_hand.y + 0.12);
+    _tip.set(_hand.x + 0.065 * (1 - cast), _hand.y + 0.12, _hand.z);
     staff.position.lerp(_tip, Math.min(dt * 14, 1));
     staff.rotation.z = THREE.MathUtils.lerp(-0.12, 0.26, cast);
     staff.rotation.x = THREE.MathUtils.lerp(0.06, -0.3, cast) + Math.sin(state.breath * 1.3) * 0.01;

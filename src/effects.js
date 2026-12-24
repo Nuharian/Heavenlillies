@@ -402,6 +402,25 @@ export class Effects {
     return entry;
   }
 
+  /**
+   * Make one of each pooled thing now, so its shader is compiled during the
+   * warm-up rather than the first time a spell is cast. They are parked under
+   * the ground at zero opacity and get reused the moment something needs them.
+   */
+  prewarm() {
+    const under = { x: 0, y: -60, z: 0 };
+    const made = [
+      this.circle(under, 0xffffff, { radius: 0.01, life: 0.001 }),
+      this.ring(under, 0xffffff, { radius: 0.01, life: 0.001 }),
+    ];
+    for (const entry of made) {
+      entry.alive = false;
+      entry.mesh.visible = true; // visible, so the warm-up pass sees it
+      entry.mesh.material.opacity = 0;
+      entry.mesh.scale.setScalar(0.0001);
+    }
+  }
+
   // ----------------------------------------------------------------- update
 
   update(dt, focus) {

@@ -39,8 +39,8 @@ const memory = navigator.deviceMemory || 8;
 const LOW = params.has('light') || (!params.has('full') && (cores <= 4 || memory <= 4));
 
 const QUALITY = LOW
-  ? { grass: 6500, shadows: false, bloom: false, pixelRatio: 1, flowers: 420, antialias: false }
-  : { grass: 18000, shadows: true, bloom: true, pixelRatio: 1.6, flowers: 900, antialias: true };
+  ? { grass: 15000, shadows: false, bloom: false, pixelRatio: 1, flowers: 420, antialias: false }
+  : { grass: 45000, shadows: true, bloom: true, pixelRatio: 1.6, flowers: 900, antialias: true };
 
 // ----------------------------------------------------------------- scene
 
@@ -469,8 +469,7 @@ window.addEventListener('resize', () => {
 // ------------------------------------------------------------------ start
 
 ui.setSpellbook(spellbookEntries());
-ui.gate('The meadow is ready.<br />Casting uses your webcam — nothing leaves this machine.');
-ui.ready('Begin');
+ui.gate('Warming the meadow…');
 
 // Anything thrown before the loop starts would otherwise leave a dead button.
 window.addEventListener('error', (e) => ui.fatal(e.error || e));
@@ -493,8 +492,31 @@ ui.onBegin(async () => {
   }
 });
 
-// Draw the scene behind the title card so it is not a blank screen.
-running = true;
-frame();
+/**
+ * Compile every shader before the first frame is shown.
+ *
+ * Otherwise each material's GPU program is built the first time something
+ * using it is drawn, and that object renders black for a frame or two — which
+ * is the scatter of black patches over the first second. This adds no work; it
+ * moves the same compiling behind the title card, where nobody is looking.
+ */
+async function warmUp() {
+  effects.prewarm();
+  const started = performance.now();
+  try {
+    if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+    else renderer.compile(scene, camera);
+  } catch (error) {
+    console.warn('Shader warm-up skipped:', error);
+  }
+  console.info(`Shaders ready in ${Math.round(performance.now() - started)}ms`);
+
+  ui.gate('The meadow is ready.<br />Casting uses your webcam — nothing leaves this machine.');
+  ui.ready('Begin');
+  running = true;
+  frame();
+}
+
+warmUp();
 
 window.addEventListener('beforeunload', () => tracker?.stop());
