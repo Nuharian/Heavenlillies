@@ -182,6 +182,17 @@ export class UI {
     if (this.tallyEl.textContent !== text) this.tallyEl.textContent = text;
   }
 
+  /** Something threw. Say so on screen rather than freezing behind the card. */
+  fatal(error) {
+    this.gateEl.style.display = 'grid';
+    this.gateEl.classList.remove('gone');
+    this.gateNote.innerHTML = 'The meadow stopped.';
+    this.gateErr.textContent = `${error?.message || error} — press F12 for the details.`;
+    this.beginBtn.disabled = false;
+    this.beginBtn.textContent = 'Reload';
+    this.beginBtn.onclick = () => location.reload();
+  }
+
   toggleHud() {
     this.hud.classList.toggle('hidden');
   }

@@ -76,6 +76,7 @@ function createWindow(port) {
     backgroundColor: '#cfe9f5',
     autoHideMenuBar: true,
     title: 'Heavenlillies',
+    icon: path.join(ROOT, 'assets', 'icon.png'),
     show: false,
     webPreferences: {
       contextIsolation: true,

@@ -390,9 +390,23 @@ function updateReticle(dt, time) {
 
 const clock = { last: performance.now() / 1000, elapsed: 0 };
 
+let fatal = false;
+
 function frame() {
+  if (fatal) return;
   requestAnimationFrame(frame);
   if (!running) return;
+  try {
+    step();
+  } catch (error) {
+    // One throw per frame would otherwise spin silently forever.
+    fatal = true;
+    console.error('Heavenlillies stopped:', error);
+    ui.fatal(error);
+  }
+}
+
+function step() {
 
   const now = performance.now() / 1000;
   let dt = now - clock.last;
@@ -458,10 +472,12 @@ ui.setSpellbook(spellbookEntries());
 ui.gate('The meadow is ready.<br />Casting uses your webcam — nothing leaves this machine.');
 ui.ready('Begin');
 
-// Draw the scene behind the title card so it is not a blank screen.
-running = true;
-frame();
+// Anything thrown before the loop starts would otherwise leave a dead button.
+window.addEventListener('error', (e) => ui.fatal(e.error || e));
+window.addEventListener('unhandledrejection', (e) => ui.fatal(e.reason || e));
 
+// Begin is wired up before the first frame on purpose: if that frame throws,
+// the button must still work.
 ui.onBegin(async () => {
   ui.hideGate();
   try {
@@ -476,5 +492,9 @@ ui.onBegin(async () => {
     document.querySelector('#hand .pose').textContent = 'camera off — use 1-8';
   }
 });
+
+// Draw the scene behind the title card so it is not a blank screen.
+running = true;
+frame();
 
 window.addEventListener('beforeunload', () => tracker?.stop());

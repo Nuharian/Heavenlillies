@@ -18,7 +18,9 @@
   "build": {
     "appId": "com.nuharian.heavenlillies",
     "productName": "Heavenlillies",
-    "directories": { "output": "dist" },
+    "directories": {
+      "output": "dist"
+    },
     "files": [
       "index.html",
       "desktop/**/*",
@@ -26,7 +28,14 @@
       "assets/**/*",
       "vendor/**/*"
     ],
-    "win": { "target": ["portable"] },
-    "portable": { "artifactName": "Heavenlillies-${version}-windows.exe" }
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Heavenlillies-${version}-windows.exe"
+    }
   }
 }

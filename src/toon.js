@@ -48,8 +48,10 @@ export function seasonal(material) {
         `#include <color_fragment>\n${SEASON_BODY}`,
       );
   };
-  const key = material.customProgramCacheKey;
-  material.customProgramCacheKey = () => `seasonal-${key ? key() : material.type}`;
+  // Must be called on the material: three's default implementation reads
+  // `this.onBeforeCompile`, so calling it bare throws.
+  const previousKey = material.customProgramCacheKey;
+  material.customProgramCacheKey = () => `seasonal-${previousKey.call(material)}`;
   return material;
 }
 
