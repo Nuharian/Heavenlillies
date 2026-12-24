@@ -17,7 +17,16 @@ fetches its own.
 
 ## Getting it
 
-**To just play it:** download the `.exe` from the
+**On any machine — Mac, Windows, Linux — play it in the browser:**
+
+### → [nuharian.github.io/Heavenlillies](https://nuharian.github.io/Heavenlillies/)
+
+Nothing to download or install. It is the whole game: the same meadow, the same
+spells, the same hand tracking, running on your own machine inside the tab. The
+webcam never leaves the browser and nothing is uploaded. Chrome or Edge are the
+safest bet; Safari 16.4 and later work too.
+
+**On Windows, if you would rather have an app:** download the `.exe` from the
 [latest release](https://github.com/Nuharian/Heavenlillies/releases/latest) and
 double-click it. Nothing to install, no Python, and it needs no network — the
 libraries and the hand model are packaged inside. Allow the camera when Windows
@@ -25,6 +34,15 @@ asks.
 
 It is not code-signed, so Windows SmartScreen will warn the first time: *More
 info* → *Run anyway*. Signing it would mean buying a certificate.
+
+**On a Mac, if you would rather have an app:** macOS builds have to be made on
+a Mac — Apple's packaging tools do not run anywhere else — so they are built by
+a GitHub Actions macOS runner and attached to the release. If no `.dmg` is
+listed on the [latest release](https://github.com/Nuharian/Heavenlillies/releases/latest)
+yet, use the browser version above, which is the same game.
+
+The Mac app is not signed either (that needs a paid Apple Developer account),
+so the first launch needs **right-click → Open** rather than a double-click.
 
 **To work on it:** double-click **`run.bat`**. The first run downloads three.js, MediaPipe and the
 hand model (about 10 MB, or less — it reuses the model Gesture Reader already
