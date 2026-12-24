@@ -1,6 +1,6 @@
 {
   "name": "heavenlillies",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A quiet third-person game about growing flowers with hand gestures",
   "main": "desktop/main.cjs",
   "author": "Nuharian",
