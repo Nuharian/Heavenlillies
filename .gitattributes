@@ -1,0 +1,5 @@
+# The runtime and the hand model are served byte-for-byte to the browser.
+# Line-ending translation would corrupt them.
+vendor/** -text
+*.wasm binary
+*.task binary
