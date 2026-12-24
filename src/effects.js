@@ -407,6 +407,15 @@ export class Effects {
    * warm-up rather than the first time a spell is cast. They are parked under
    * the ground at zero opacity and get reused the moment something needs them.
    */
+  /** Put out everything at once: used after the warm-up, before play starts. */
+  clear() {
+    for (const s of this.sparks) { s.alive = false; s.life = 0; }
+    for (const entry of [...this.circles, ...this.rings]) {
+      entry.alive = false;
+      entry.mesh.visible = false;
+    }
+  }
+
   prewarm() {
     const under = { x: 0, y: -60, z: 0 };
     const made = [

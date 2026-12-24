@@ -165,6 +165,14 @@ export class Spellbook {
     this.queue.push({ at: this.now + delay, fn });
   }
 
+  /** Drop every scheduled job and every cooldown. Used after the warm-up. */
+  reset() {
+    this.queue.length = 0;
+    this.lastCast = {};
+    this.planted = 0;
+    this.now = 0;
+  }
+
   ready(key, now) {
     const spell = SPELLS[key];
     return spell && now - (this.lastCast[key] || -99) >= spell.cooldown;

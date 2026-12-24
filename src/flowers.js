@@ -456,6 +456,32 @@ export class FlowerField {
     return this.wither(0, 0, 1e6, now);
   }
 
+  /**
+   * Put one of every species in front of the camera, fully grown, so each
+   * species' shader is not merely compiled but actually rasterised during the
+   * warm-up rather than on the player's first cast. The title card covers all
+   * of this; follow it with `reset()` once the warm-up frames are done.
+   *
+   * They are born ten seconds in the past so they open instantly: a bloom
+   * caught mid-growth is scaled to nothing and covers no pixels.
+   */
+  prewarm() {
+    SPECIES_KEYS.forEach((key, i) => {
+      const angle = (i / SPECIES_KEYS.length) * Math.PI * 2;
+      this.plant(key, Math.cos(angle) * 2.4, Math.sin(angle) * 2.4 - 3, { now: -10 });
+    });
+  }
+
+  /** Forget every bloom at once, with none of the wither animation. */
+  reset() {
+    for (const key of SPECIES_KEYS) {
+      this.records[key].length = 0;
+      this.meshes[key].count = 0;
+      this.live[key] = 0;
+    }
+    this.total = 0;
+  }
+
   /** Nearest grown flower's colour, used to tint the wither effect. */
   colorNear(x, z, radius) {
     for (const key of SPECIES_KEYS) {

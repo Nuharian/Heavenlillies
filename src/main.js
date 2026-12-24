@@ -36,7 +36,56 @@ import { wind } from './toon.js';
 const params = new URLSearchParams(location.search);
 const cores = navigator.hardwareConcurrency || 4;
 const memory = navigator.deviceMemory || 8;
-const LOW = params.has('light') || (!params.has('full') && (cores <= 4 || memory <= 4));
+
+/**
+ * What the graphics card is, and whether it can report its own shader
+ * compilation progress.
+ *
+ * The second answer matters more than it looks. three's compileAsync can only
+ * wait for a program when KHR_parallel_shader_compile exists; without it every
+ * program is flagged ready the moment it is asked, and the compile stall lands
+ * on the first frame drawn instead — which is what put black patches on the
+ * ground and the grass. See warmUp().
+ */
+function probeGPU() {
+  const out = { name: '', canWaitForShaders: true };
+  let gl = null;
+  try {
+    const probe = document.createElement('canvas');
+    gl = probe.getContext('webgl2') || probe.getContext('webgl');
+    if (!gl) return out;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    if (info) out.name = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) || '');
+    out.canWaitForShaders = gl.getExtension('KHR_parallel_shader_compile') !== null;
+  } catch {
+    // Naming the card is a nicety; the core count stands in for it.
+  } finally {
+    // Contexts are a limited resource — do not hold one open for a lookup.
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  return out;
+}
+
+const gpu = probeGPU();
+
+/**
+ * A core count says nothing about the graphics card. A laptop with eight cores
+ * and integrated graphics was being handed shadows, bloom, a 1.6x pixel ratio
+ * and 45,000 instanced tufts. Ask the card what it is, and fall back to cores
+ * and memory only for browsers that will not say.
+ */
+function detectLowEnd() {
+  if (params.has('light')) return true;
+  if (params.has('full')) return false;
+  // Software rasterisers: these cannot carry the full meadow at all.
+  if (/SwiftShader|llvmpipe|Basic Render|Software/i.test(gpu.name)) return true;
+  // Integrated and mobile parts. Apple's own GPUs are deliberately not here:
+  // Safari reports a bare "Apple GPU" for hardware that handles this easily.
+  if (/Intel.*(HD|UHD|Iris) Graphics|Mali|Adreno|PowerVR|VideoCore/i.test(gpu.name)) return true;
+  return cores <= 4 || memory <= 4;
+}
+
+const LOW = detectLowEnd();
 
 const QUALITY = LOW
   ? { grass: 15000, shadows: false, bloom: false, pixelRatio: 1, flowers: 420, antialias: false }
@@ -500,8 +549,62 @@ ui.onBegin(async () => {
  * is the scatter of black patches over the first second. This adds no work; it
  * moves the same compiling behind the title card, where nobody is looking.
  */
+/**
+ * Draw whole frames while the title card still covers them.
+ *
+ * Compiling is not the same as being ready. three only waits for a program
+ * when the card can report its progress; otherwise it flags every program
+ * ready at once and the stall moves to the first draw — three says as much in
+ * its own source. Drawing is the only thing that proves it: a real frame runs
+ * the shadow pass, allocates the bloom targets, uploads every texture and
+ * forces the driver to finish specialising each program.
+ */
+function renderWarmFrames(count) {
+  const gl = renderer.getContext();
+  clock.last = performance.now() / 1000;
+  return new Promise((resolve) => {
+    let drawn = 0;
+    const tick = () => {
+      try {
+        step();
+        // Wait for the card, rather than queueing the work and moving on.
+        // A stall belongs here, behind the title card.
+        gl.finish();
+      } catch (error) {
+        console.warn('Warm-up frame skipped:', error);
+        resolve(drawn);
+        return;
+      }
+      if (++drawn >= count) resolve(drawn);
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
 async function warmUp() {
+  // Everything that is normally made on demand has to exist to be drawn.
   effects.prewarm();
+  field.prewarm();
+
+  // Cast once, behind the card. Two of the post-processing programs only ever
+  // compiled when the first spell went off, which put the hitch on the first
+  // thing the player does rather than on loading. Running a whole cast here
+  // — rune circle, stream, rings, sparks — moves it where it belongs. The
+  // queue is driven by the game clock, not timers, so it can be flushed by
+  // hand and wound back afterwards.
+  try {
+    spellbook.cast(SPELL_ORDER[0], {
+      aim: { x: 0, z: -5, fromX: 0, fromZ: 0 },
+      origin: mage.castOrigin(_v),
+      power: 1,
+      now: 0,
+    });
+    spellbook.update(4);
+  } catch (error) {
+    console.warn('Warm-up cast skipped:', error);
+  }
+
   const started = performance.now();
   try {
     if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
@@ -509,7 +612,24 @@ async function warmUp() {
   } catch (error) {
     console.warn('Shader warm-up skipped:', error);
   }
-  console.info(`Shaders ready in ${Math.round(performance.now() - started)}ms`);
+  const compiled = Math.round(performance.now() - started);
+
+  // A card that cannot say when a shader is ready is exactly the one that
+  // stalls on the first frame, so give it more frames to stall in.
+  const frames = gpu.canWaitForShaders ? 5 : 9;
+  await renderWarmFrames(frames);
+
+  spellbook.reset();
+  field.reset();
+  effects.clear();
+  ui.setTally(0);
+  ui.setCast(null);
+  console.info(
+    `Ready in ${Math.round(performance.now() - started)}ms `
+    + `(${compiled}ms compiling, ${frames} warm frames) — `
+    + `${LOW ? 'light' : 'full'} quality on ${gpu.name || 'an unnamed card'}`
+    + `${gpu.canWaitForShaders ? '' : ', which cannot report shader progress'}`,
+  );
 
   ui.gate('The meadow is ready.<br />Casting uses your webcam — nothing leaves this machine.');
   ui.ready('Begin');
